@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Store with QR Payments</title>
+<style>
+body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f8f8f8;}
+.store-container { max-width: 1200px; margin: auto; padding: 20px;}
+.product { background: #fff; border-radius: 10px; padding: 15px; margin: 15px; display: inline-block; width: 250px; vertical-align: top; box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
+.product img { width: 100%; border-radius: 10px; }
+.product h3 { margin: 10px 0 5px; font-size: 1.2em; }
+.product p { font-size: 0.9em; color: #555; }
+.price { font-weight: bold; margin-top: 10px; }
+button { background: #4CAF50; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+button:hover { background: #45a049; }
+.cart { position: fixed; top: 20px; right: 20px; background: #fff; padding: 10px 20px; border-radius: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+#qr-container { text-align: center; margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<div class="cart">
+    Cart: <span id="cart-count">0</span> items | Total: ?<span id="cart-total">0</span>
+</div>
+
+<div class="store-container">
+    <div class="product" data-price="500">
+        <img src="https://via.placeholder.com/250" alt="Item 1">
+        <h3>Item 1</h3>
+        <p>Description for Item 1</p>
+        <div class="price">?500</div>
+        <button onclick="addToCart(this)">Add to Cart</button>
+    </div>
+    <div class="product" data-price="1200">
+        <img src="https://via.placeholder.com/250" alt="Item 2">
+        <h3>Item 2</h3>
+        <p>Description for Item 2</p>
+        <div class="price">?1200</div>
+        <button onclick="addToCart(this)">Add to Cart</button>
+    </div>
+    <div class="product" data-price="850">
+        <img src="https://via.placeholder.com/250" alt="Item 3">
+        <h3>Item 3</h3>
+        <p>Description for Item 3</p>
+        <div class="price">?850</div>
+        <button onclick="addToCart(this)">Add to Cart</button>
+    </div>
+</div>
+
+<div style="text-align:center; margin: 20px;">
+    <button onclick="checkout('gcash')">Pay with GCash</button>
+    <button onclick="checkout('paymaya')">Pay with PayMaya</button>
+</div>
+
+<div id="qr-container"></div>
+
+<!-- QRCode.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+let cartCount = 0;
+let cartTotal = 0;
+
+function addToCart(btn){
+    const product = btn.parentElement;
+    const price = parseFloat(product.getAttribute('data-price'));
+    cartCount++;
+    cartTotal += price;
+    document.getElementById('cart-count').innerText = cartCount;
+    document.getElementById('cart-total').innerText = cartTotal;
+    alert(`Added to cart. Total items: ${cartCount}, Total: ?${cartTotal}`);
+}
+
+function checkout(method){
+    if(cartCount === 0){
+        alert("Your cart is empty!");
+        return;
+    }
+
+    // Create payment link
+    let paymentLink = "";
+    if(method === 'gcash'){
+        paymentLink = `https://gcash.com/pay?amount=${cartTotal}`;
+    } else if(method === 'paymaya'){
+        paymentLink = `https://paymaya.com/pay?amount=${cartTotal}`;
+    }
+
+    // Clear previous QR code
+    document.getElementById("qr-container").innerHTML = "";
+
+    // Generate new QR code
+    new QRCode(document.getElementById("qr-container"), {
+        text: paymentLink,
+        width: 200,
+        height: 200
+    });
+
+    // Show instructions
+    const instructions = document.createElement("p");
+    instructions.innerText = `Scan this QR code with ${method.toUpperCase()} to pay ?${cartTotal}`;
+    document.getElementById("qr-container").appendChild(instructions);
+}
+</script>
+
+</body>
+</html>
